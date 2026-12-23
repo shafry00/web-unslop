@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pecel Lele, menu dan cara pesan</title>
+<meta name="description" content="Halaman warung pecel lele: menu, jam buka, lokasi, dan pesan lewat WhatsApp. Draf, harga dan alamat menunggu data dari pemilik warung.">
+<!-- juni-design-pro-max
+component: tidak ada pencarian komponen. Struktur dari benda nyata: spanduk warung tenda dan papan menu berpemimpin titik
+wireframe: spanduk kuning dengan tulisan raksasa dan piring kosong, papan menu hitam berpemimpin titik, blok mampir dua kolom, blok pesan merah
+motion: satu momen, tulisan spanduk meluncur masuk dengan overshoot saat dibuka. Reduced motion langsung menampilkan hasil
+layout: pusat perhatian tulisan PECEL LELE miring, bukan hero tengah. Tiap section berbeda bentuk dan latar
+font: Anton (huruf spanduk dan papan harga tenda) + Karla (isi dan daftar)
+copy: register a ringan, kalimat pendek. Sapuan Specificity: tidak ada klaim rasa atau kualitas tanpa bukti, data kosong ditandai [ISI]
+-->
+<!-- web-unslop
+component: tidak ada, dibangun dari benda fisik
+brief   : orang lapar di ponsel yang ingin tahu ada apa, berapa, di mana, jam berapa, lalu memesan. Tindakan: pesan lewat WhatsApp. Benda fisik: spanduk dan papan menu warung tenda. Data warung belum ada
+dial    : VARIANCE 7 / MOTION 3 / DENSITY 4
+wireframe: lihat komentar sebelumnya
+layout  : tulisan miring raksasa sebagai pusat. Urutan section menurut pertanyaan pembeli: ada apa dan berapa, mampir ke mana, cara pesan. Latar tiap section berganti (kuning, hitam, kertas, merah)
+font    : Anton + Karla, alasan spanduk dan papan harga tenda
+warna   : kuning spanduk, merah cat, hitam papan menu, kertas nasi bungkus. Diturunkan dari spanduk warung tenda, bukan kebiasaan gradien
+gerak   : satu, tulisan meluncur masuk
+copy    : tanpa klaim rasa, tanpa angka karangan. Menu berisi nama hidangan umum, harga dan alamat [ISI]
+-->
+<style>
+  @font-face { font-family: "Anton"; font-weight: 400; font-display: swap; src: url("data:font/woff2;base64,__ANTON__") format("woff2"); }
+  @font-face { font-family: "Karla"; font-weight: 400; font-display: swap; src: url("data:font/ttf;base64,__KARLA400__") format("truetype"); }
+  @font-face { font-family: "Karla"; font-weight: 700; font-display: swap; src: url("data:font/ttf;base64,__KARLA700__") format("truetype"); }
+
+  :root {
+    color-scheme: light dark;
+    --kuning: #F4C20D; --merah: #CF2A27; --tinta: #17120F; --kertas: #FBF6E8;
+    --bg: #FBF6E8; --text: #17120F; --muted: #5A4E44; --rule: #CDBFA6;
+    --ease: cubic-bezier(0.22, 1.3, 0.4, 1);
+    --pad: clamp(1.1rem, 5vw, 4.5rem);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #1B1511; --text: #F5EEDC; --muted: #BBAE9B; --rule: #4A3D32; }
+  }
+  :root[data-theme="dark"] { --bg: #1B1511; --text: #F5EEDC; --muted: #BBAE9B; --rule: #4A3D32; }
+
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 400 clamp(1.02rem, 0.98rem + 0.25vw, 1.2rem) / 1.55 "Karla", sans-serif; overflow-x: hidden; }
+  h1, h2, .big { font-family: "Anton", sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0.01em; line-height: 0.9; }
+  .wrap { padding-inline: var(--pad); max-width: 1280px; margin-inline: auto; }
+  a:focus-visible { outline: 4px solid var(--merah); outline-offset: 3px; }
+
+  .btn { display: inline-block; font: 700 1.05rem "Karla", sans-serif; text-decoration: none; padding: 1rem 1.6rem; border: 3px solid var(--tinta); transition: transform 0.35s var(--ease), background-color 0.2s; }
+  .btn:hover { transform: translateY(-3px) rotate(-1deg); }
+  .btn-merah { background: var(--merah); color: #fff; }
+  .btn-kuning { background: var(--kuning); color: var(--tinta); }
+
+  /* spanduk */
+  .spanduk { background: var(--kuning); color: var(--tinta); position: relative; overflow: hidden; padding-bottom: clamp(2.5rem, 6vw, 5rem); }
+  .bar { background: var(--tinta); color: var(--kuning); font-size: 0.92rem; }
+  .bar .wrap { display: flex; justify-content: space-between; gap: 0.75rem 2rem; flex-wrap: wrap; padding-block: 0.55rem; }
+  .spanduk .wrap.body { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(1rem, 3vw, 3rem); align-items: center; padding-top: clamp(1.5rem, 4vw, 3rem); }
+  h1 { font-size: clamp(5.2rem, 21vw, 17rem); transform: rotate(-3deg); transform-origin: 0 100%; text-shadow: 0.035em 0.035em 0 var(--merah); animation: luncur 0.8s var(--ease) 0.1s both; margin-left: -0.03em; }
+  .kanan { display: flex; flex-direction: column; gap: 1.2rem; align-items: flex-start; }
+  .lede { font-size: clamp(1.25rem, 1rem + 1.2vw, 1.9rem); line-height: 1.25; font-weight: 700; max-width: 18ch; }
+  .piring { width: min(100%, 380px); aspect-ratio: 1; border-radius: 50%; border: 4px dashed var(--tinta); display: grid; place-items: center; text-align: center; padding: 18%; font-size: 0.92rem; margin: 0; background: rgba(255, 255, 255, 0.25); }
+  @keyframes luncur { from { transform: translateX(-30%) rotate(-3deg); opacity: 0; } to { transform: rotate(-3deg); opacity: 1; } }
+
+  /* menu */
+  #menu { background: var(--tinta); color: var(--kertas); padding-block: clamp(3rem, 7vw, 6rem) clamp(2.5rem, 5vw, 4rem); }
+  #menu h2 { font-size: clamp(4rem, 12vw, 10rem); color: var(--kuning); margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+  .papan { max-width: 860px; }
+  .row { display: flex; align-items: baseline; gap: 0.7rem; padding-block: 0.7rem; font-size: clamp(1.1rem, 0.95rem + 0.8vw, 1.6rem); }
+  .row b { font-weight: 700; }
+  .row i { flex: 1; border-bottom: 3px dotted rgba(251, 246, 232, 0.45); transform: translateY(-0.3em); min-width: 1rem; }
+  .row .hrg { font-family: "Anton", sans-serif; letter-spacing: 0.02em; color: var(--kuning); white-space: nowrap; }
+  .row.utama { font-size: clamp(1.5rem, 1.1rem + 2vw, 2.7rem); padding-block: 1.1rem; }
+  .row.utama b { font-family: "Anton", sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0.01em; }
+  #menu .note { margin-top: 1.5rem; max-width: 56ch; font-size: 0.92rem; opacity: 0.85; }
+
+  /* mampir */
+  #mampir { border-top: 8px solid var(--kuning); padding-block: clamp(2rem, 5vw, 4rem) clamp(3.5rem, 8vw, 7rem); }
+  #mampir .wrap { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(1.5rem, 5vw, 5rem); align-items: start; }
+  #mampir h2 { font-size: clamp(2.6rem, 6vw, 5.2rem); line-height: 0.95; }
+  dl { display: grid; gap: 0; }
+  dl > div { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr; gap: 1rem; padding-block: 1rem; border-top: 2px solid var(--tinta); }
+  dl > div:last-child { border-bottom: 2px solid var(--tinta); }
+  dt { font: 400 1.3rem "Anton", sans-serif; text-transform: uppercase; letter-spacing: 0.02em; }
+  dd { color: var(--muted); }
+
+  /* pesan */
+  #pesan { background: var(--merah); color: #fff; padding-block: clamp(2.5rem, 6vw, 5rem); }
+  #pesan .wrap { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.5rem 3rem; }
+  #pesan h2 { font-size: clamp(5rem, 17vw, 14rem); line-height: 0.82; }
+  #pesan .samping { max-width: 34ch; display: flex; flex-direction: column; gap: 1rem; align-items: flex-start; }
+  #pesan .btn { border-color: #fff; }
+
+  footer { background: var(--tinta); color: var(--kertas); padding-block: 1.4rem; font-size: 0.86rem; }
+  footer p { max-width: 82ch; opacity: 0.85; }
+
+  @media (max-width: 800px) {
+    .spanduk .wrap.body, #mampir .wrap { grid-template-columns: 1fr; }
+    .piring { width: min(70%, 280px); }
+    dl > div { grid-template-columns: 1fr; gap: 0.15rem; }
+    .row { flex-wrap: wrap; }
+  }
+  @media (prefers-reduced-motion: reduce) { h1 { animation: none; } .btn { transition: none; } }
+</style>
+</head>
+<body>
+<header class="spanduk">
+  <div class="bar"><div class="wrap"><span>[ISI: nama warung]</span><span>Buka [ISI: hari dan jam buka]</span></div></div>
+  <div class="wrap body">
+    <h1>Pecel<br>Lele</h1>
+    <div class="kanan">
+      <p class="lede">Lele goreng, sambal, nasi hangat. Pesan dari rumah, ambil di tenda.</p>
+      <a class="btn btn-merah" href="#pesan">Pesan lewat WhatsApp</a>
+      <figure class="piring"><figcaption>[ISI: foto sepiring pecel lele dari atas, bukan foto stok]</figcaption></figure>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="menu"><div class="wrap">
+    <h2>Menu</h2>
+    <div class="papan" role="list">
+      <div class="row utama" role="listitem"><b>Pecel lele</b><i></i><span class="hrg">Rp [ISI]</span></div>
+      <div class="row" role="listitem"><b>Lele goreng saja</b><i></i><span class="hrg">Rp [ISI]</span></div>
+      <div class="row" role="listitem"><b>Ayam goreng</b><i></i><span class="hrg">Rp [ISI]</span></div>
+      <div class="row" role="listitem"><b>Tempe dan tahu goreng</b><i></i><span class="hrg">Rp [ISI]</span></div>
+      <div class="row" role="listitem"><b>Terong goreng</b><i></i><span class="hrg">Rp [ISI]</span></div>
+      <div class="row" role="listitem"><b>Nasi putih</b><i></i><span class="hrg">Rp [ISI]</span></div>
+      <div class="row" role="listitem"><b>Es teh</b><i></i><span class="hrg">Rp [ISI]</span></div>
+    </div>
+    <p class="note">Nama hidangan di sini contoh yang umum di warung pecel lele. [ISI: menu, isi paket, dan harga sebenarnya dari warung]</p>
+  </div></section>
+
+  <section id="mampir"><div class="wrap">
+    <h2>Mampir ke mana?</h2>
+    <dl>
+      <div><dt>Alamat</dt><dd>[ISI: alamat tenda dan patokan terdekat]</dd></div>
+      <div><dt>Jam buka</dt><dd>[ISI: hari dan jam, termasuk hari libur]</dd></div>
+      <div><dt>Antar</dt><dd>[ISI: apakah diantar, jarak maksimal, ongkos]</dd></div>
+      <div><dt>Bayar</dt><dd>[ISI: tunai, QRIS, transfer]</dd></div>
+    </dl>
+  </div></section>
+
+  <section id="pesan"><div class="wrap">
+    <h2>Pesan.</h2>
+    <div class="samping">
+      <p>Tulis menu dan jumlahnya lewat WhatsApp. [ISI: nomor WhatsApp warung]</p>
+      <!-- ponytail: wa.me tanpa nomor membuka pemilih kontak. Ganti dengan https://wa.me/62NOMOR?text=... setelah nomor ada -->
+      <a class="btn btn-kuning" href="https://wa.me/?text=Halo%2C%20saya%20mau%20pesan%20pecel%20lele.%20">Buka WhatsApp</a>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap"><p>Halaman contoh uji skill web-unslop untuk warung pecel lele fiktif. Tidak ada data warung nyata: semua harga, alamat, jam, dan nomor masih [ISI]. Font: Anton dan Karla, lisensi SIL OFL 1.1.</p></div></footer>
+</body>
+</html>
